@@ -40,9 +40,10 @@ export default function Footer() {
           <ul className="space-y-2.5 text-sm text-cream/80">
             <li>۷ روز ضمانت بازگشت کالا</li>
             <li>گارانتی معتبر دستگاه‌ها</li>
-            <li>پرداخت در محل تهران</li>
+            <li>تحویل اکسپرس در مشهد</li>
             <li>ارسال سریع به سراسر ایران</li>
-            <li><Link href="/contact" className="transition hover:text-white">مشاوره خرید</Link></li>
+            <li><Link href="/terms" className="transition hover:text-white">قوانین و رویه عودت وجه</Link></li>
+            <li><Link href="/contact" className="transition hover:text-white">مشاوره و پشتیبانی</Link></li>
           </ul>
         </nav>
 
@@ -66,13 +67,14 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-5 text-center text-xs text-cream/50">
-        © ۱۴۰۵ Benso Coffee — تمامی حقوق محفوظ است. این وب‌سایت یک نمونه دمو است.
-        <span className="mt-1 block">
-          Photos: Openverse — Creative Commons licenses (see /images/CREDITS.txt)
-        </span>
-        <Link href="/admin" className="mt-1 inline-block transition hover:text-cream">
-          مدیریت سایت
+      <div className="border-t border-white/10 py-5 text-center text-xs text-cream/70 space-y-1.5">
+        <p>
+          کلیه تراکنش‌های مالی این وب‌سایت از طریق درگاه پرداخت الکترونیک شاپرک (زرین‌پال) انجام می‌شود.
+          در صورت بروز تراکنش ناموفق، وجه پرداختی حداکثر ظرف ۷۲ ساعت توسط شبکه بانکی عودت می‌گردد.
+        </p>
+        <p>© ۱۴۰۵ Benso Coffee — تمامی حقوق برای بازرگانی بنسو کافی محفوظ است.</p>
+        <Link href="/admin" className="mt-1 inline-block transition text-cream/40 hover:text-cream">
+          ورود مدیریت
         </Link>
       </div>
     </footer>

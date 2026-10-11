@@ -13,21 +13,69 @@ export default async function InvoicePage(props: PageProps<"/account/[id]">) {
   const order = readOrders().find((o) => o.id === id && o.customerPhone === phone);
   if (!order) notFound();
 
+  const statusInfo = {
+    paid: { label: "پرداخت‌شده (موفق)", badge: "bg-emerald-100 text-emerald-800" },
+    pending: { label: "در انتظار پرداخت", badge: "bg-amber-100 text-amber-800" },
+    confirmed: { label: "تأییدشده", badge: "bg-blue-100 text-blue-800" },
+    shipped: { label: "ارسال‌شده", badge: "bg-purple-100 text-purple-800" },
+    delivered: { label: "تحویل‌شده", badge: "bg-slate-100 text-slate-800" },
+    failed: { label: "ناموفق / لغوشده", badge: "bg-rose-100 text-rose-800" },
+  }[order.status] || { label: order.status, badge: "bg-latte text-espresso" };
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <Link href="/account" className="text-sm font-bold text-caramel-dark">← بازگشت به حساب</Link>
+
+      {order.status === "paid" && (
+        <div className="mt-4 rounded-2xl bg-emerald-50 p-5 border border-emerald-200 text-emerald-900">
+          <div className="font-extrabold text-base flex items-center gap-2">
+            <span className="text-xl">✓</span> پرداخت اینترنتی با موفقیت تأیید شد
+          </div>
+          <div className="mt-2 text-sm space-y-1">
+            {order.paymentRefId && (
+              <div>کد رهگیری بانکی (شاپرک): <b dir="ltr" className="font-mono text-base">{order.paymentRefId}</b></div>
+            )}
+            {order.paymentCardPan && (
+              <div>کارت پرداخت‌کننده: <span dir="ltr">{order.paymentCardPan}</span></div>
+            )}
+            {order.paidAt && (
+              <div>زمان پرداخت: {new Date(order.paidAt).toLocaleString("fa-IR")}</div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {order.status === "failed" && (
+        <div className="mt-4 rounded-2xl bg-rose-50 p-5 border border-rose-200 text-rose-900">
+          <div className="font-extrabold text-base flex items-center gap-2">
+            <span className="text-xl">✕</span> پرداخت ناموفق بود یا تراکنش لغو شد
+          </div>
+          <p className="mt-2 text-xs leading-6 text-rose-800">
+            در صورت کسر وجه از حساب شما، مبلغ طبق ضوابط شاپرک حداکثر ظرف ۷۲ ساعت کاری به حساب عودت داده می‌شود.
+          </p>
+        </div>
+      )}
+
       <div className="mt-6 rounded-2xl border border-latte bg-white p-6">
         <div className="flex flex-wrap justify-between gap-4">
-          <h1 className="text-xl font-extrabold">فاکتور</h1>
+          <h1 className="text-xl font-extrabold">فاکتور سفارش</h1>
           <span dir="ltr" className="rounded-lg bg-latte px-3 py-1 font-bold">{order.invoiceNo}</span>
         </div>
         <div className="mt-4 grid gap-2 text-sm">
-          <div>نام: {order.customerName}</div>
-          <div>تلفن: <span dir="ltr">{order.customerPhone}</span></div>
-          <div>آدرس: {order.address}</div>
+          <div>نام گیرنده: {order.customerName}</div>
+          <div>تلفن تماس: <span dir="ltr">{order.customerPhone}</span></div>
+          <div>نشانی ارسال: {order.address}</div>
           {order.email && <div>ایمیل: <span dir="ltr">{order.email}</span></div>}
-          <div>تاریخ: {new Date(order.createdAt).toLocaleString("fa-IR")}</div>
-          <div>وضعیت: {order.status}</div>
+          <div>تاریخ ثبت: {new Date(order.createdAt).toLocaleString("fa-IR")}</div>
+          <div className="flex items-center gap-2">
+            <span>وضعیت:</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusInfo.badge}`}>
+              {statusInfo.label}
+            </span>
+          </div>
+          {order.paymentRefId && (
+            <div>کد رهگیری شاپرک: <span dir="ltr" className="font-mono font-bold">{order.paymentRefId}</span></div>
+          )}
         </div>
         <table className="mt-6 w-full text-sm">
           <thead>

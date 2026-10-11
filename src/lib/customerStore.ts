@@ -34,7 +34,12 @@ export type Order = {
   total: number;
   shipping: number;
   grandTotal: number;
-  status: "pending" | "confirmed" | "shipped" | "delivered";
+  status: "pending" | "paid" | "confirmed" | "shipped" | "delivered" | "failed";
+  payMethod?: "gateway" | "cod" | "card";
+  paymentAuthority?: string;
+  paymentRefId?: string;
+  paymentCardPan?: string;
+  paidAt?: string;
   createdAt: string;
 };
 
@@ -67,6 +72,19 @@ export function writeOrders(list: Order[]) {
 
 export function findCustomer(phone: string) {
   return readCustomers().find((c) => c.phone === phone);
+}
+
+export function updateOrder(id: string, patch: Partial<Order>) {
+  const list = readOrders();
+  const idx = list.findIndex((o) => o.id === id);
+  if (idx === -1) return null;
+  list[idx] = { ...list[idx], ...patch };
+  writeOrders(list);
+  return list[idx];
+}
+
+export function findOrderByAuthority(authority: string) {
+  return readOrders().find((o) => o.paymentAuthority === authority);
 }
 
 export function makeInvoiceNo() {

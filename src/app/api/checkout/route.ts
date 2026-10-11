@@ -10,8 +10,10 @@ import {
   readOrders,
   writeCustomers,
   writeOrders,
+  updateOrder,
 } from "@/lib/customerStore";
 import { products } from "@/lib/data";
+import { requestZarinpalPayment } from "@/lib/zarinpal";
 
 export async function POST(req: Request) {
   try {
@@ -21,6 +23,7 @@ export async function POST(req: Request) {
       address?: string;
       email?: string;
       password?: string;
+      payMethod?: "gateway" | "cod" | "card";
       items?: { slug: string; qty: number }[];
     };
 
@@ -29,6 +32,7 @@ export async function POST(req: Request) {
     const address = String(body.address || "").trim();
     const email = String(body.email || "").trim() || undefined;
     const password = String(body.password || "");
+    const payMethod = (body.payMethod || "gateway") as "gateway" | "cod" | "card";
     const itemsIn = Array.isArray(body.items) ? body.items : [];
 
     if (!fullName || fullName.length < 3)
@@ -99,6 +103,7 @@ export async function POST(req: Request) {
       shipping,
       grandTotal,
       status: "pending" as const,
+      payMethod,
       createdAt: new Date().toISOString(),
     };
     const orders = readOrders();
@@ -112,6 +117,41 @@ export async function POST(req: Request) {
       path: "/",
       maxAge: 60 * 60 * 24 * 30,
     });
+
+    if (payMethod === "gateway") {
+      const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "bensocoffee.com";
+      const proto = req.headers.get("x-forwarded-proto") || "https";
+      const origin = `${proto}://${host}`;
+      const callbackUrl = `${origin}/api/payment/callback`;
+
+      const payRes = await requestZarinpalPayment({
+        amount: grandTotal,
+        description: `خرید از بنسو کافی - فاکتور ${order.invoiceNo}`,
+        callbackUrl,
+        mobile: phone,
+        email,
+      });
+
+      if (payRes.ok) {
+        updateOrder(order.id, { paymentAuthority: payRes.authority });
+        return NextResponse.json({
+          ok: true,
+          orderId: order.id,
+          invoiceNo: order.invoiceNo,
+          paymentUrl: payRes.paymentUrl,
+        });
+      } else {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: `خطا در اتصال به درگاه زرین‌پال: ${payRes.error}`,
+            orderId: order.id,
+            invoiceNo: order.invoiceNo,
+          },
+          { status: 400 }
+        );
+      }
+    }
 
     return NextResponse.json({ ok: true, orderId: order.id, invoiceNo: order.invoiceNo });
   } catch (e) {

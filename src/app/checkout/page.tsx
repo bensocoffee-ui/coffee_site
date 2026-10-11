@@ -51,19 +51,23 @@ export default function CheckoutPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         fullName, phone, address, email: email || undefined, password,
+        payMethod,
         items: items.map((i) => ({ slug: i.slug, qty: i.qty })),
       }),
     });
     const j = await res.json().catch(() => ({}));
     setLoading(false);
-    if (!res.ok) {
+    if (!res.ok || !j.ok) {
       setError(j.error || "خطا در ثبت سفارش");
       return;
     }
-    // clear cart handled by CartProvider? we clear via localStorage by calling clear from context would be nicer, but total will be 0 after navigation
-    // We call clear via a small hack: write empty to storage and redirect
+    // clear cart
     localStorage.setItem("coffee-boutique-cart", "[]");
-    router.push(`/account?new=${j.invoiceNo}`);
+    if (j.paymentUrl) {
+      window.location.href = j.paymentUrl;
+    } else {
+      router.push(`/account?new=${j.invoiceNo}`);
+    }
   }
 
   const shipping = total >= 5000000 ? 0 : 450000;

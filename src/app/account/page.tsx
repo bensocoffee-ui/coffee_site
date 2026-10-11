@@ -77,7 +77,21 @@ function AccountInner() {
                     <span className="text-xs text-taiga">{new Date(o.createdAt).toLocaleDateString("fa-IR")}</span>
                   </div>
                   <div className="mt-2 text-xs text-taiga">{o.items.length} قلم — {formatToman(o.grandTotal)}</div>
-                  <div className="mt-1 text-xs"><span className="rounded-full bg-latte px-2 py-1">{o.status}</span></div>
+                  <div className="mt-1 text-xs">
+                    <span className={`rounded-full px-2.5 py-0.5 font-bold ${
+                      o.status === "paid" ? "bg-emerald-100 text-emerald-800" :
+                      o.status === "pending" ? "bg-amber-100 text-amber-800" :
+                      o.status === "failed" ? "bg-rose-100 text-rose-800" :
+                      "bg-latte text-espresso"
+                    }`}>
+                      {o.status === "paid" ? "پرداخت‌شده (موفق)" :
+                       o.status === "pending" ? "در انتظار پرداخت" :
+                       o.status === "failed" ? "ناموفق / لغوشده" :
+                       o.status === "confirmed" ? "تأییدشده" :
+                       o.status === "shipped" ? "ارسال‌شده" :
+                       o.status === "delivered" ? "تحویل‌شده" : o.status}
+                    </span>
+                  </div>
                 </Link>
               ))}
             </div>
