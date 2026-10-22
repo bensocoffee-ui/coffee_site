@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import SiteSettingsTab from "./SiteSettingsTab";
+import OrdersTab from "./OrdersTab";
 import {
   Field,
   inputCls,
@@ -20,7 +21,7 @@ export default function AdminDashboard({
   initialSite: SiteData;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"products" | "site" | "report">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "site" | "report">("products");
 
   const [items, setItems] = useState<RawItem[]>(initialProducts);
   const [query, setQuery] = useState("");
@@ -131,10 +132,11 @@ export default function AdminDashboard({
         </div>
       </div>
 
-      <div className="mb-6 flex gap-2">
+      <div className="mb-6 flex flex-wrap gap-2">
         {(
           [
             ["products", `📦 محصولات (${items.length})`],
+            ["orders", "🛒 سفارش‌ها و صدور فاکتور"],
             ["site", "⚙️ بخش‌های سایت"],
             ["report", "📊 گزارش مشتریان"],
           ] as const
@@ -154,7 +156,9 @@ export default function AdminDashboard({
         ))}
       </div>
 
-      {tab === "report" ? (
+      {tab === "orders" ? (
+        <OrdersTab />
+      ) : tab === "report" ? (
         <div className="rounded-2xl border border-latte bg-white p-6">
           <h2 className="font-extrabold">گزارش مشتریان و خریدها</h2>
           <p className="mt-2 text-sm leading-7 text-taiga">

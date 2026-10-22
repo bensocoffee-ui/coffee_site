@@ -8,6 +8,7 @@ import {
   formatToman,
   getProduct,
 } from "@/lib/data";
+import ShippingInfoCard from "@/components/ShippingInfoCard";
 
 export default function CartPage() {
   const { items, total, setQty, remove, clear } = useCart();
@@ -166,11 +167,13 @@ export default function CartPage() {
 
           <Link
             href="/products"
-            className="mt-3 block w-full rounded-xl border border-sand py-3 text-center text-sm font-bold transition hover:border-caramel"
+            className="mt-3 block w-full rounded-xl border border-sand py-3 text-center text-sm font-bold transition hover:border-caramel hover:bg-latte"
           >
             ← ادامه خرید
           </Link>
-        </aside>
+
+          <ShippingInfoCard className="mt-4" variant="compact" />
+          </aside>
       </div>
     </div>
   );

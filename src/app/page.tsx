@@ -4,6 +4,7 @@ import WaterfallShowcase from "@/components/WaterfallShowcase";
 import CuratedShowcase from "@/components/CuratedShowcase";
 import CoffeeQuiz from "@/components/CoffeeQuiz";
 import TrustValueBar from "@/components/TrustValueBar";
+import LimitedTimeOffer from "@/components/LimitedTimeOffer";
 import { blogPosts, products } from "@/lib/data";
 
 export default function HomePage() {
@@ -17,6 +18,11 @@ export default function HomePage() {
 
       {/* 3. Curated Bestsellers & Featured Collection */}
       <CuratedShowcase products={products} />
+
+      {/* Limited Time Offer / Deal of the Day with Countdown */}
+      <div className="mx-auto max-w-7xl px-4">
+        <LimitedTimeOffer />
+      </div>
 
       {/* 4. Interactive Coffee Taste Finder Quiz */}
       <CoffeeQuiz />

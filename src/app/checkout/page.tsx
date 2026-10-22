@@ -5,39 +5,75 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { getProduct, formatToman } from "@/lib/data";
+import { PROVINCES, getCitiesByProvince } from "@/lib/iranProvinces";
+import { normalizeDigits, normalizeIranianPhone } from "@/lib/normalizePhone";
+import FreeShippingBar from "@/components/FreeShippingBar";
+import ShippingInfoCard from "@/components/ShippingInfoCard";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, total } = useCart();
-  const [prefill, setPrefill] = useState<{ fullName: string; address: string; email: string } | null>(null);
+  const [prefill, setPrefill] = useState<{
+    fullName: string;
+    address: string;
+    email: string;
+    province?: string;
+    city?: string;
+    postalCode?: string;
+  } | null>(null);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [province, setProvince] = useState("خراسان رضوی");
+  const [city, setCity] = useState("مشهد");
   const [address, setAddress] = useState("");
+  const [postalCode, setPostalCode] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [payMethod, setPayMethod] = useState<"gateway" | "cod" | "card">("gateway");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Available cities based on selected province
+  const availableCities = getCitiesByProvince(province);
+
   useEffect(() => {
-    fetch("/api/customer/me").then((r) => r.json()).then((j) => {
-      if (j.ok) {
-        setPrefill(j.customer);
-        setFullName(j.customer.fullName || "");
-        setPhone(j.customer.phone || "");
-        setAddress(j.customer.address || "");
-        setEmail(j.customer.email || "");
-      }
-    }).catch(() => {});
+    fetch("/api/customer/me")
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.ok && j.customer) {
+          setPrefill(j.customer);
+          setFullName(j.customer.fullName || "");
+          setPhone(j.customer.phone || "");
+          setAddress(j.customer.address || "");
+          setEmail(j.customer.email || "");
+          if (j.customer.province) setProvince(j.customer.province);
+          if (j.customer.city) setCity(j.customer.city);
+          if (j.customer.postalCode) setPostalCode(j.customer.postalCode);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  function handleProvinceChange(newProv: string) {
+    setProvince(newProv);
+    const cities = getCitiesByProvince(newProv);
+    if (cities.length > 0) {
+      setCity(cities[0]);
+    }
+  }
 
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         <p className="text-4xl">🛒</p>
         <p className="mt-4 font-bold">سبد خرید خالی است</p>
-        <Link href="/products" className="mt-6 inline-block rounded-xl bg-espresso px-6 py-3 font-bold text-white">رفتن به فروشگاه</Link>
+        <Link
+          href="/products"
+          className="mt-6 inline-block rounded-xl bg-espresso px-6 py-3 font-bold text-white transition hover:bg-caramel"
+        >
+          رفتن به فروشگاه
+        </Link>
       </div>
     );
   }
@@ -45,12 +81,26 @@ export default function CheckoutPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+
+    const cleanPhone = normalizeIranianPhone(phone);
+    if (!/^09\d{9}$/.test(cleanPhone)) {
+      setError("شماره تلفن همراه معتبر نیست. لطفاً یک شماره ۱۱ رقمی (مانند ۰۹۱۲۳۴۵۶۷۸۹) وارد کنید.");
+      return;
+    }
+
     setLoading(true);
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        fullName, phone, address, email: email || undefined, password,
+        fullName,
+        phone: cleanPhone,
+        province,
+        city,
+        address,
+        postalCode: normalizeDigits(postalCode) || undefined,
+        email: email || undefined,
+        password,
         payMethod,
         items: items.map((i) => ({ slug: i.slug, qty: i.qty })),
       }),
@@ -75,42 +125,138 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-extrabold">تکمیل خرید</h1>
-      <p className="mt-2 text-sm text-taiga">مشخصات گیرنده را وارد کنید. با شماره تلفن برایت حساب ساخته می‌شود تا سفارش‌ها و فاکتورها را ببینی.</p>
+      <h1 className="text-2xl font-extrabold text-espresso">تکمیل خرید و ثبت مشخصات</h1>
+      <p className="mt-2 text-sm text-taiga">
+        مشخصات گیرنده را جهت ارسال دقیق مرسوله وارد کنید. با شماره همراه حساب اختصاصی شما ساخته می‌شود تا فاکتورها را مشاهده کنید.
+      </p>
+
+      {/* Free Shipping Incentive */}
+      <div className="mt-5">
+        <FreeShippingBar currentAmount={total} threshold={5000000} />
+      </div>
 
       {prefill && (
-        <div className="mt-4 rounded-xl bg-latte p-4 text-sm">
-          وارد شده به عنوان {prefill.fullName} — سفارش جدید به همین حساب اضافه می‌شود.
+        <div className="mt-4 rounded-xl bg-latte p-4 text-xs font-medium text-espresso">
+          ✓ وارد شده به عنوان <strong>{prefill.fullName}</strong> — سفارش جدید به همین حساب کاربری متصل می‌شود.
         </div>
       )}
 
-      <form onSubmit={submit} className="mt-8 space-y-4 rounded-2xl border border-latte bg-white p-6">
+      <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl border border-latte bg-white p-6 shadow-sm">
+        {/* Full Name & Phone */}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-bold">نام و نام خانوادگی *</span>
-            <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel" placeholder="مثال: حمیدرضا فاضل" />
+            <span className="mb-1 block text-xs font-bold text-espresso">نام و نام خانوادگی تحویل‌گیرنده *</span>
+            <input
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel"
+              placeholder="مثال: حمیدرضا فاضل"
+            />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-bold">شماره تلفن *</span>
-            <input required dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel" placeholder="09..." />
+            <span className="mb-1 block text-xs font-bold text-espresso">شماره تلفن همراه (جهت رهگیری پیامکی) *</span>
+            <input
+              required
+              dir="ltr"
+              value={phone}
+              onChange={(e) => setPhone(normalizeDigits(e.target.value))}
+              className="w-full rounded-xl border border-latte px-4 py-3 text-sm font-mono outline-none focus:border-caramel"
+              placeholder="09123456789"
+            />
           </label>
         </div>
+
+        {/* Province & City Selectors */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs font-bold text-espresso">استان مقصد *</span>
+            <select
+              value={province}
+              onChange={(e) => handleProvinceChange(e.target.value)}
+              className="w-full rounded-xl border border-latte bg-white px-4 py-3 text-sm font-medium text-espresso outline-none focus:border-caramel"
+            >
+              {PROVINCES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+              </select>
+              </label>
+
+              <label className="block">
+              <span className="mb-1 block text-xs font-bold text-espresso">شهر مقصد *</span>
+              <select
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="w-full rounded-xl border border-latte bg-white px-4 py-3 text-sm font-medium text-espresso outline-none focus:border-caramel"
+              >
+              {availableCities.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+              </select>
+          </label>
+        </div>
+
+        {/* Full Address */}
         <label className="block">
-          <span className="mb-1 block text-xs font-bold">آدرس کامل *</span>
-          <textarea required rows={3} value={address} onChange={(e) => setAddress(e.target.value)} className="w-full resize-none rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel" placeholder="مشهد، بلوار سجاد..." />
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-xs font-bold">ایمیل (اختیاری)</span>
-          <input dir="ltr" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel" placeholder="h.r.fazel@hotmail.com" />
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-xs font-bold">رمز عبور برای حساب کاربری *</span>
-          <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel" placeholder="حداقل ۶ کاراکتر" />
-          <span className="mt-1 block text-[11px] text-taiga">با همین شماره و رمز بعدا وارد حساب می‌شوی</span>
+          <span className="mb-1 block text-xs font-bold text-espresso">آدرس دقیق پستی *</span>
+          <textarea
+            required
+            rows={3}
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            className="w-full resize-none rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel"
+            placeholder="خیابان، کوچه، پلاک، واحد..."
+          />
         </label>
 
-        <div className="space-y-3 pt-2">
-          <span className="block text-xs font-bold text-espresso">شیوه پرداخت *</span>
+        {/* Postal Code & Email */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs font-bold text-espresso">کد پستی ۱۰ رقمی (اختیاری جهت تسریع پست)</span>
+            <input
+              dir="ltr"
+              value={postalCode}
+              maxLength={10}
+              onChange={(e) => setPostalCode(normalizeDigits(e.target.value))}
+              className="w-full rounded-xl border border-latte px-4 py-3 text-sm font-mono outline-none focus:border-caramel"
+              placeholder="مثال: 9185765432"
+            />
+          </label>
+
+          <label className="block">
+            <span className="mb-1 block text-xs font-bold text-espresso">ایمیل (اختیاری جهت دریافت فاکتور)</span>
+            <input
+              dir="ltr"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel"
+              placeholder="info@example.com"
+            />
+          </label>
+        </div>
+
+        {/* Password */}
+        <label className="block">
+          <span className="mb-1 block text-xs font-bold text-espresso">رمز عبور برای حساب کاربری *</span>
+          <input
+            required
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel"
+            placeholder="حداقل ۶ کاراکتر"
+          />
+          <span className="mt-1 block text-[11px] text-taiga">با همین شماره همراه و رمز، بعداً وارد حساب می‌شوید و سفارش را پیگیری می‌کنید.</span>
+        </label>
+
+        {/* Payment Method Selector */}
+        <div className="space-y-3 pt-3">
+          <span className="block text-xs font-bold text-espresso">شیوه پرداخت سفارش *</span>
           <div className="grid gap-3 sm:grid-cols-3">
             <label
               className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 transition ${
@@ -128,9 +274,9 @@ export default function CheckoutPage() {
                   onChange={() => setPayMethod("gateway")}
                   className="text-caramel"
                 />
-                <span className="text-xs font-extrabold text-espresso">درگاه پرداخت شتابی</span>
+                <span className="text-xs font-extrabold text-espresso">درگاه اینترنتی شاپرک</span>
               </div>
-              <span className="mt-2 text-[11px] text-taiga">زرین‌پال / زیبال با کلیه کارت‌های بانکی</span>
+              <span className="mt-2 text-[11px] text-taiga">زرین‌پال شتابی با تمام کارت‌های بانکی</span>
             </label>
 
             <label
@@ -151,7 +297,7 @@ export default function CheckoutPage() {
                 />
                 <span className="text-xs font-extrabold text-espresso">پرداخت در محل</span>
               </div>
-              <span className="mt-2 text-[11px] text-taiga">ویژه شهر مشهد (تحویل با دستگاه کارتخوان)</span>
+              <span className="mt-2 text-[11px] text-taiga">ویژه شهر مشهد (دستگاه کارتخوان سیار)</span>
             </label>
 
             <label
@@ -172,31 +318,62 @@ export default function CheckoutPage() {
                 />
                 <span className="text-xs font-extrabold text-espresso">کارت‌به‌کارت مستقیم</span>
               </div>
-              <span className="mt-2 text-[11px] text-taiga">واریز و ارسال فیش در تلگرام/واتساپ</span>
+              <span className="mt-2 text-[11px] text-taiga">واریز مستقیم و ارسال فیش در تلگرام</span>
             </label>
           </div>
         </div>
 
+        {/* Order Summary Box */}
         <div className="rounded-xl bg-cream p-4 text-sm">
-          <div className="flex justify-between"><span>جمع کالاها</span><b>{formatToman(total)}</b></div>
-          <div className="flex justify-between mt-2"><span>ارسال</span><b>{shipping === 0 ? "رایگان" : formatToman(shipping)}</b></div>
-          <div className="mt-2 flex justify-between border-t border-dashed border-sand pt-2 text-base"><b>قابل پرداخت</b><b className="text-caramel-dark">{formatToman(grand)}</b></div>
+          <div className="flex justify-between">
+            <span>مجموع ارزش کالاها:</span>
+            <b>{formatToman(total)}</b>
+          </div>
+          <div className="mt-2 flex justify-between">
+            <span>هزینه بسته‌بندی و ارسال:</span>
+            <b>{shipping === 0 ? <span className="text-green-700">رایگان</span> : formatToman(shipping)}</b>
+          </div>
+          <div className="mt-2 flex justify-between border-t border-dashed border-sand pt-2 text-base">
+            <b>مبلغ نهایی قابل پرداخت:</b>
+            <b className="text-caramel-dark">{formatToman(grand)}</b>
+          </div>
         </div>
 
-        {error && <p className="text-sm font-bold text-red-600">{error}</p>}
+        {error && <p className="rounded-xl bg-red-50 p-3 text-xs font-bold text-red-600">{error}</p>}
 
-        <button type="submit" disabled={loading} className="w-full rounded-xl bg-espresso py-4 font-extrabold text-white transition hover:bg-mocha disabled:opacity-50">
-          {loading ? "در حال انتقال به پرداخت..." : payMethod === "gateway" ? "اتصال به درگاه پرداخت شاپرک" : "ثبت سفارش نهایی"}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-xl bg-espresso py-4 font-extrabold text-white transition hover:bg-caramel disabled:opacity-50"
+        >
+          {loading
+            ? "در حال پردازش..."
+            : payMethod === "gateway"
+            ? "تأیید و اتصال به درگاه شاپرک"
+            : "ثبت سفارش نهایی"}
         </button>
       </form>
 
-      <div className="mt-6 space-y-2 text-xs text-taiga">
-        <p>جزئیات محصولات برای تایید:</p>
-        <ul className="space-y-1">
+      {/* Shipping Transparency Box */}
+      <div className="mt-6">
+        <ShippingInfoCard />
+      </div>
+
+      {/* Items Review */}
+      <div className="mt-6 space-y-2 rounded-2xl border border-latte bg-white p-5 text-xs text-taiga">
+        <p className="font-bold text-espresso">اقلام انتخابی شما در سبد خرید:</p>
+        <ul className="space-y-2 divide-y divide-latte/50">
           {items.map((it) => {
             const p = getProduct(it.slug);
             if (!p) return null;
-            return <li key={it.slug} className="flex justify-between"><span>{p.name} × {it.qty}</span><span>{formatToman(p.price * it.qty)}</span></li>;
+            return (
+              <li key={it.slug} className="flex justify-between pt-2">
+                <span className="font-medium text-espresso">
+                  {p.name} × {it.qty} عدد
+                </span>
+                <span className="font-bold text-taiga">{formatToman(p.price * it.qty)}</span>
+              </li>
+            );
           })}
         </ul>
       </div>

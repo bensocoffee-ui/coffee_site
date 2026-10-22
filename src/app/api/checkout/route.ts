@@ -14,13 +14,17 @@ import {
 } from "@/lib/customerStore";
 import { products } from "@/lib/data";
 import { requestZarinpalPayment } from "@/lib/zarinpal";
+import { normalizeIranianPhone } from "@/lib/normalizePhone";
 
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as {
       fullName?: string;
       phone?: string;
+      province?: string;
+      city?: string;
       address?: string;
+      postalCode?: string;
       email?: string;
       password?: string;
       payMethod?: "gateway" | "cod" | "card";
@@ -28,8 +32,11 @@ export async function POST(req: Request) {
     };
 
     const fullName = String(body.fullName || "").trim();
-    const phone = String(body.phone || "").trim();
+    const phone = normalizeIranianPhone(String(body.phone || ""));
+    const province = String(body.province || "").trim();
+    const city = String(body.city || "").trim();
     const address = String(body.address || "").trim();
+    const postalCode = String(body.postalCode || "").trim();
     const email = String(body.email || "").trim() || undefined;
     const password = String(body.password || "");
     const payMethod = (body.payMethod || "gateway") as "gateway" | "cod" | "card";
@@ -72,6 +79,9 @@ export async function POST(req: Request) {
       let changed = false;
       if (customer.fullName !== fullName) { customer.fullName = fullName; changed = true; }
       if (customer.address !== address) { customer.address = address; changed = true; }
+      if (province && customer.province !== province) { customer.province = province; changed = true; }
+      if (city && customer.city !== city) { customer.city = city; changed = true; }
+      if (postalCode && customer.postalCode !== postalCode) { customer.postalCode = postalCode; changed = true; }
       if (email !== undefined && customer.email !== email) { customer.email = email; changed = true; }
       if (changed) {
         const list = readCustomers().map((c) => (c.phone === phone ? customer! : c));
@@ -81,7 +91,10 @@ export async function POST(req: Request) {
       customer = {
         phone,
         fullName,
+        province,
+        city,
         address,
+        postalCode,
         email,
         passwordHash: hashPassword(password),
         createdAt: new Date().toISOString(),
@@ -96,7 +109,10 @@ export async function POST(req: Request) {
       invoiceNo: makeInvoiceNo(),
       customerPhone: phone,
       customerName: fullName,
+      province,
+      city,
       address,
+      postalCode,
       email,
       items: orderItems,
       total,

@@ -11,6 +11,9 @@ export type Customer = {
   phone: string;
   fullName: string;
   address: string;
+  province?: string;
+  city?: string;
+  postalCode?: string;
   email?: string;
   passwordHash: string;
   createdAt: string;
@@ -29,6 +32,9 @@ export type Order = {
   customerPhone: string;
   customerName: string;
   address: string;
+  province?: string;
+  city?: string;
+  postalCode?: string;
   email?: string;
   items: OrderItem[];
   total: number;
