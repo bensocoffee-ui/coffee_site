@@ -49,7 +49,7 @@ export function FooterContactInfo() {
   return (
     <ul className="space-y-2.5 text-sm text-cream/80">
       <li>📱 موبایل: {c.phoneMobile}</li>
-      <li>☎️ پشتیبانی: {c.phoneSupport}</li>
+      {c.phoneSupport ? <li>☎️ پشتیبانی: {c.phoneSupport}</li> : null}
       <li>
         ✉️{" "}
         <a href={`mailto:${c.email}`} className="transition hover:text-white">
@@ -88,12 +88,16 @@ export function ContactCards() {
       value: c.phoneMobile,
       href: `tel:${c.phoneMobile}`,
     },
-    {
-      icon: "☎️",
-      title: "تلفن پشتیبانی",
-      value: c.phoneSupport,
-      href: `tel:${String(c.phoneSupport).replace(/-/g, "")}`,
-    },
+    ...(c.phoneSupport
+      ? [
+          {
+            icon: "☎️",
+            title: "تلفن پشتیبانی",
+            value: c.phoneSupport,
+            href: `tel:${String(c.phoneSupport).replace(/-/g, "")}`,
+          },
+        ]
+      : []),
     { icon: "💬", title: "واتس‌اپ", value: c.whatsapp, href: wa },
     { icon: "✈️", title: "تلگرام", value: c.telegram },
     {

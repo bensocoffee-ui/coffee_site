@@ -76,9 +76,9 @@ export default function ProductCard({ product }: { product: Product }) {
         >
           {product.name}
         </Link>
-        {product.intensity !== undefined && (
+        {!!product.intensity && (
           <span className="text-xs text-taiga">
-            شدت طعم: {faNumber(product.intensity)} از ۱۰
+            شدت طعم: {faNumber(product.intensity)} از ۱۳
           </span>
         )}
         <RatingStars rating={product.rating} reviews={product.reviews} />

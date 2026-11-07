@@ -77,7 +77,7 @@ export default function WaterfallShowcase() {
 
           <div className="relative z-10">
             <span className="mb-3 inline-block rounded-full border border-caramel/40 bg-caramel/20 px-3 py-1 text-xs font-bold text-caramel">
-              ۱۸ ماه گارانتی معتبر بنسو
+              ۱۸ ماه گارانتی تعویض بنسو
             </span>
             <h3 className="text-2xl font-extrabold text-white">دستگاه‌های تخصصی</h3>
             <p className="mt-2 text-xs leading-relaxed text-sand/90">

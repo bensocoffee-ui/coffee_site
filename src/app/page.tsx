@@ -8,6 +8,7 @@ import LimitedTimeOffer from "@/components/LimitedTimeOffer";
 import { blogPosts, products } from "@/lib/data";
 
 export default function HomePage() {
+  const dealProduct = products.find((prod) => prod.slug === "kazaar");
   return (
     <>
       {/* 1. Hero Lifestyle Banner */}
@@ -21,7 +22,13 @@ export default function HomePage() {
 
       {/* Limited Time Offer / Deal of the Day with Countdown */}
       <div className="mx-auto max-w-7xl px-4">
-        <LimitedTimeOffer />
+        <LimitedTimeOffer
+          slug={dealProduct?.slug ?? "kazaar"}
+          salePrice={dealProduct?.price ?? 2390000}
+          originalPrice={dealProduct?.oldPrice ?? dealProduct?.price ?? 2390000}
+          intensity={dealProduct?.intensity ?? 12}
+          image={dealProduct?.sleeve_img ?? "/images/products/sleeves/kazaar-sleeve.png"}
+        />
       </div>
 
       {/* 4. Interactive Coffee Taste Finder Quiz */}

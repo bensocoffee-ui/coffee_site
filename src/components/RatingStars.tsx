@@ -24,7 +24,7 @@ export default function RatingStars({
       </div>
       <span className="text-xs text-taiga">
         {faNumber(rating)}
-        {reviews !== undefined && ` (${faNumber(reviews)} دیدگاه)`}
+        {reviews !== undefined && ` (${faNumber(Math.round(reviews))} دیدگاه)`}
       </span>
     </div>
   );

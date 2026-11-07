@@ -42,7 +42,7 @@ export default function MachinesCategoryPage() {
               <span className="rounded-full bg-espresso px-3 py-1 text-xs font-bold text-caramel">
                 سیستم فشار ۱۹ بار
               </span>
-              <span className="text-xs font-semibold text-taiga">۱۸ ماه گارانتی معتبر</span>
+              <span className="text-xs font-semibold text-taiga">۱۸ ماه گارانتی تعویض</span>
             </div>
 
             <h2 className="text-2xl font-black text-espresso">

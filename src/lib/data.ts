@@ -33,6 +33,8 @@ export type Product = {
   sleeve_img?: string;
   /** ناموجود موقت — از سایت حذف می‌شود ولی در پنل قابل بازگشت است */
   hidden?: boolean;
+  /** موجودی ثبت‌شده؛ null یعنی ثبت نشده */
+  stock?: number | null;
 };
 
 export const categories: Category[] = [

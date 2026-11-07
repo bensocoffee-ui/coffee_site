@@ -21,10 +21,10 @@ interface LimitedTimeOfferProps {
 export default function LimitedTimeOffer({
   title = "کپسول نسپرسو ایسپیراتزیونه پالرمو کازار (Kazaar)",
   subtitle = "روست بسیار تیره و تلخی غلیظ با گیرایی فوق‌العاده — بسته ۱۰ عددی اورجینال",
-  slug = "palermo-kazaar",
+  slug = "kazaar",
   image = "/images/products/sleeves/kazaar-sleeve.png",
-  originalPrice = 2550000,
-  salePrice = 2170000,
+  originalPrice = 2390000,
+  salePrice = 2390000,
   intensity = 12,
   cupType = "ریسترتو / اسپرسو",
   endHours = 18,

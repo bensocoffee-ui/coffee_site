@@ -92,12 +92,12 @@ export default async function ProductPage(
           {product.intensity !== undefined && (
             <div>
               <p className="mb-2 text-sm font-bold">
-                شدت طعم: {faNumber(product.intensity)} از ۱۰
+                شدت طعم: {faNumber(product.intensity)} از ۱۳
               </p>
               <div className="h-2.5 w-full max-w-64 rounded-full bg-latte">
                 <div
                   className="h-full rounded-full bg-gradient-to-l from-caramel to-espresso"
-                  style={{ width: `${product.intensity * 10}%` }}
+                  style={{ width: `${(product.intensity / 13) * 100}%` }}
                 />
               </div>
             </div>
@@ -158,7 +158,9 @@ export default async function ProductPage(
                     </div>
                     <span className="text-xs text-taiga font-medium">بسته ۱۰ عددی کپسول</span>
                   </div>
-                  <span className="text-xs font-bold text-emerald-700">موجود در انبار مشهد ✓</span>
+                  {product.stock !== 0 && (
+                    <span className="text-xs font-bold text-emerald-700">موجود در انبار مشهد ✓</span>
+                  )}
                 </div>
                 <div className="mt-5">
                   <AddToCart slug={product.slug} withQty />
@@ -169,7 +171,11 @@ export default async function ProductPage(
 
           <div className="grid grid-cols-2 gap-3 text-center text-xs text-taiga sm:grid-cols-4">
             <div className="rounded-xl border border-latte bg-white p-3 font-semibold">⚡ تحویل ۲ ساعته مشهد</div>
-            <div className="rounded-xl border border-latte bg-white p-3 font-semibold">🛡️ ۱۸ ماه گارانتی تعویض</div>
+            {product.category.startsWith("machine") ? (
+              <div className="rounded-xl border border-latte bg-white p-3 font-semibold">🛡️ ۱۸ ماه گارانتی تعویض</div>
+            ) : (
+              <div className="rounded-xl border border-latte bg-white p-3 font-semibold">🚚 ارسال سراسری به کل کشور</div>
+            )}
             <div className="rounded-xl border border-latte bg-white p-3 font-semibold">☕ تست حضوری در کافه</div>
             <div className="rounded-xl border border-latte bg-white p-3 font-semibold">💳 پرداخت در محل و شتابی</div>
           </div>
