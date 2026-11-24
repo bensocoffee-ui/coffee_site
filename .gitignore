@@ -3,3 +3,7 @@ node_modules
 out
 .env*.local
 admin-data/github-token.txt
+*.backup_*
+*.backup
+src.backup_*
+.env.production
