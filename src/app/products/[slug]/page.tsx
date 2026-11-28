@@ -13,10 +13,11 @@ import {
   getCategory,
   getProduct,
   products,
+  allProducts,
 } from "@/lib/data";
 
 export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+  return allProducts.map((p) => ({ slug: p.slug }));
 }
 
 export const dynamicParams = false;
@@ -30,6 +31,7 @@ export async function generateMetadata({
   return {
     title: product.name,
     description: product.desc.slice(0, 150),
+    robots: product.hidden ? { index: false, follow: false } : undefined,
   };
 }
 

@@ -88,7 +88,7 @@ export type SiteContent = {
 };
 
 export function getProduct(slug: string) {
-  return products.find((p) => p.slug === slug);
+  return allProducts.find((p) => p.slug === slug);
 }
 
 export function getCategory(slug: string) {

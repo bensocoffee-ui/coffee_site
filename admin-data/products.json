@@ -4858,5 +4858,31 @@
     "oldPrice": 3390000,
     "sleeve_img": "/images/products/sleeves/bianco-piccolo-vertuo-coffee-capsules-sleeve.png",
     "hidden": false
+  },
+  {
+    "slug": "test-zibal",
+    "name": "تست فنی پرداخت زیبال (۱۰۰ تومان)",
+    "brand": "Benso",
+    "category": "accessory",
+    "rating": 5.0,
+    "reviews": 1,
+    "intensity": 0,
+    "desc": "آیتم تست فنی جهت راه‌اندازی و بررسی اتصال شاپرکی درگاه زیبال (مبلغ ۱,۰۰۰ ریال معادل ۱۰۰ تومان).",
+    "features": [
+      "تست فنی سیستم شاپرک",
+      "مبلغ: ۱۰۰ تومان (۱,۰۰۰ ریال)",
+      "ارسال رایگان ویژه تست درگاه"
+    ],
+    "art": {
+      "type": "capsule",
+      "from": "#1a1a1a",
+      "to": "#c59b27"
+    },
+    "img": "/images/products/nespresso/ristretto-italiano-capsule.jpg",
+    "price": 100,
+    "oldPrice": 1000,
+    "sleeve_img": "/images/products/sleeves/ristretto-sleeve.png",
+    "hidden": true,
+    "stock": 9999
   }
 ]

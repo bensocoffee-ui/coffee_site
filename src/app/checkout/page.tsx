@@ -126,7 +126,8 @@ export default function CheckoutPage() {
     }
   }
 
-  const shipping = total >= 20000000 ? 0 : 450000;
+  const isTestCart = items.length === 1 && items[0].slug === "test-zibal";
+  const shipping = isTestCart ? 0 : total >= 20000000 ? 0 : 450000;
   const grand = total + shipping;
 
   return (
