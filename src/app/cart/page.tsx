@@ -13,9 +13,10 @@ import ShippingInfoCard from "@/components/ShippingInfoCard";
 export default function CartPage() {
   const { items, total, setQty, remove, clear } = useCart();
 
-  const shipping = total >= FREE_SHIPPING_THRESHOLD || total === 0 ? 0 : 450000;
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - total);
-  const progress = Math.min(100, (total / FREE_SHIPPING_THRESHOLD) * 100);
+  const isTestCart = items.length > 0 && items.every((i) => i.slug === "test-zibal");
+  const shipping = isTestCart || total >= FREE_SHIPPING_THRESHOLD || total === 0 ? 0 : 450000;
+  const remaining = isTestCart ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - total);
+  const progress = isTestCart ? 100 : Math.min(100, (total / FREE_SHIPPING_THRESHOLD) * 100);
 
   if (items.length === 0) {
     return (

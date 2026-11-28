@@ -126,7 +126,7 @@ export default function CheckoutPage() {
     }
   }
 
-  const isTestCart = items.length === 1 && items[0].slug === "test-zibal";
+  const isTestCart = items.length > 0 && items.every((i) => i.slug === "test-zibal");
   const shipping = isTestCart ? 0 : total >= 20000000 ? 0 : 450000;
   const grand = total + shipping;
 
@@ -138,9 +138,11 @@ export default function CheckoutPage() {
       </p>
 
       {/* Free Shipping Incentive */}
-      <div className="mt-5">
-        <FreeShippingBar currentAmount={total} threshold={20000000} />
-      </div>
+      {!isTestCart && (
+        <div className="mt-5">
+          <FreeShippingBar currentAmount={total} threshold={20000000} />
+        </div>
+      )}
 
       {prefill && (
         <div className="mt-4 rounded-xl bg-latte p-4 text-xs font-medium text-espresso">

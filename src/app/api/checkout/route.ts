@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     if (orderItems.length === 0)
       return NextResponse.json({ ok: false, error: "محصولی یافت نشد" }, { status: 400 });
 
-    const isTestOrder = orderItems.length === 1 && orderItems[0].slug === "test-zibal";
+    const isTestOrder = orderItems.length > 0 && orderItems.every((it) => it.slug === "test-zibal");
     const shipping = isTestOrder ? 0 : total >= 20000000 ? 0 : 450000;
     const grandTotal = total + shipping;
 
