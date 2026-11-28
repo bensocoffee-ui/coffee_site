@@ -172,7 +172,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ ok: true, orderId: order.id, invoiceNo: order.invoiceNo });
-  } catch (e) {
-    return NextResponse.json({ ok: false, error: "خطای سرور" }, { status: 500 });
+  } catch (e: any) {
+    console.error("CHECKOUT_ERROR:", e);
+    return NextResponse.json({ ok: false, error: e?.message || "خطای سرور" }, { status: 500 });
   }
 }
