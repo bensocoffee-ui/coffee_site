@@ -12,7 +12,7 @@ import {
   writeOrders,
   updateOrder,
 } from "@/lib/customerStore";
-import { products } from "@/lib/data";
+import { allProducts } from "@/lib/data";
 import { requestZibalPayment } from "@/lib/zibal";
 import { normalizeDigits, normalizeIranianPhone } from "@/lib/normalizePhone";
 
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     const orderItems = [];
     let total = 0;
     for (const it of itemsIn) {
-      const p = products.find((x) => x.slug === it.slug);
+      const p = allProducts.find((x) => x.slug === it.slug);
       if (!p) continue;
       const qty = Math.max(1, Math.min(99, Math.floor(Number(it.qty) || 1)));
       orderItems.push({ slug: p.slug, name: p.name, price: p.price, qty });
