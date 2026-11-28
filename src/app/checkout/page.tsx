@@ -158,7 +158,7 @@ export default function CheckoutPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               className="w-full rounded-xl border border-latte px-4 py-3 text-sm outline-none focus:border-caramel"
-              placeholder="مثال: حمیدرضا فاضل"
+              placeholder="مثال: محمدرضا فاضل"
             />
           </label>
           <label className="block">

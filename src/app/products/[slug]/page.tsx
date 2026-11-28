@@ -115,7 +115,7 @@ export default async function ProductPage(
           </ul>
 
           <div className="rounded-2xl border border-latte bg-white p-5">
-            {product.category.startsWith("machine") || product.category === "accessory" || product.price === 0 ? (
+            {(product.category.startsWith("machine") || product.category === "accessory" || product.price === 0) && product.slug !== "test-zibal" ? (
               <>
                 <div className="flex items-center justify-between gap-4">
                   <div>
@@ -158,7 +158,11 @@ export default async function ProductPage(
                     <div className="text-2xl font-black text-espresso">
                       {formatToman(product.price)}
                     </div>
-                    <span className="text-xs text-taiga font-medium">بسته ۱۰ عددی کپسول</span>
+                    {product.slug === "test-zibal" ? (
+                      <span className="text-xs text-taiga font-medium">آیتم تست اتصال شاپرک</span>
+                    ) : (
+                      <span className="text-xs text-taiga font-medium">بسته ۱۰ عددی کپسول</span>
+                    )}
                   </div>
                   {product.stock !== 0 && (
                     <span className="text-xs font-bold text-emerald-700">موجود در انبار مشهد ✓</span>
