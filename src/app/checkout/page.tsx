@@ -88,6 +88,12 @@ export default function CheckoutPage() {
       return;
     }
 
+    const cleanPostal = normalizeDigits(postalCode);
+    if (!/^\d{10}$/.test(cleanPostal)) {
+      setError("کد پستی ۱۰ رقمی معتبر وارد کنید.");
+      return;
+    }
+
     setLoading(true);
     const res = await fetch("/api/checkout", {
       method: "POST",
@@ -98,7 +104,7 @@ export default function CheckoutPage() {
         province,
         city,
         address,
-        postalCode: normalizeDigits(postalCode) || undefined,
+        postalCode: cleanPostal,
         email: email || undefined,
         password,
         payMethod,
@@ -120,7 +126,7 @@ export default function CheckoutPage() {
     }
   }
 
-  const shipping = total >= 5000000 ? 0 : 450000;
+  const shipping = total >= 20000000 ? 0 : 450000;
   const grand = total + shipping;
 
   return (
@@ -132,7 +138,7 @@ export default function CheckoutPage() {
 
       {/* Free Shipping Incentive */}
       <div className="mt-5">
-        <FreeShippingBar currentAmount={total} threshold={5000000} />
+        <FreeShippingBar currentAmount={total} threshold={20000000} />
       </div>
 
       {prefill && (
@@ -216,8 +222,9 @@ export default function CheckoutPage() {
         {/* Postal Code & Email */}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-bold text-espresso">کد پستی ۱۰ رقمی (اختیاری جهت تسریع پست)</span>
+            <span className="mb-1 block text-xs font-bold text-espresso">کد پستی ۱۰ رقمی *</span>
             <input
+              required
               dir="ltr"
               value={postalCode}
               maxLength={10}

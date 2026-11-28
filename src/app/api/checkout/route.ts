@@ -14,7 +14,7 @@ import {
 } from "@/lib/customerStore";
 import { products } from "@/lib/data";
 import { requestZarinpalPayment } from "@/lib/zarinpal";
-import { normalizeIranianPhone } from "@/lib/normalizePhone";
+import { normalizeDigits, normalizeIranianPhone } from "@/lib/normalizePhone";
 
 export async function POST(req: Request) {
   try {
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     const province = String(body.province || "").trim();
     const city = String(body.city || "").trim();
     const address = String(body.address || "").trim();
-    const postalCode = String(body.postalCode || "").trim();
+    const postalCode = normalizeDigits(String(body.postalCode || "").trim());
     const email = String(body.email || "").trim() || undefined;
     const password = String(body.password || "");
     const payMethod = (body.payMethod || "gateway") as "gateway" | "cod" | "card";
@@ -48,6 +48,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "شماره تلفن معتبر نیست (09...)" }, { status: 400 });
     if (!address || address.length < 8)
       return NextResponse.json({ ok: false, error: "آدرس کامل وارد کنید" }, { status: 400 });
+    if (!/^\d{10}$/.test(postalCode))
+      return NextResponse.json({ ok: false, error: "کد پستی ۱۰ رقمی معتبر وارد کنید" }, { status: 400 });
     if (!password || password.length < 6)
       return NextResponse.json({ ok: false, error: "رمز عبور حداقل ۶ کاراکتر" }, { status: 400 });
     if (itemsIn.length === 0)
@@ -66,7 +68,7 @@ export async function POST(req: Request) {
     if (orderItems.length === 0)
       return NextResponse.json({ ok: false, error: "محصولی یافت نشد" }, { status: 400 });
 
-    const shipping = total >= 5000000 ? 0 : 450000;
+    const shipping = total >= 20000000 ? 0 : 450000;
     const grandTotal = total + shipping;
 
     // customer upsert

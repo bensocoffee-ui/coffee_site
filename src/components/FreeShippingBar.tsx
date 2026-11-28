@@ -9,7 +9,7 @@ interface FreeShippingBarProps {
 
 export default function FreeShippingBar({
   currentAmount,
-  threshold = 5000000,
+  threshold = 20000000,
   className = "",
 }: FreeShippingBarProps) {
   const diff = threshold - currentAmount;

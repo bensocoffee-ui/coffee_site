@@ -70,7 +70,7 @@ export default function TermsPage() {
             <div className="mt-3 text-sm text-taiga space-y-1">
               <p>📍 نشانی دفتر و شوروم: مشهد، بلوار سجاد، خیابان زنبق، بنسو کافی</p>
               <p>📱 تلفن همراه و واتساپ: ۰۹۳۰۷۰۲۱۶۰۸</p>
-              <p>✉️ ایمیل پشتیبانی: h.r.fazel@hotmail.com</p>
+              <p>✉️ ایمیل پشتیبانی: benso.coffee@gmail.com</p>
             </div>
             <div className="mt-6">
               <Link href="/products" className="inline-block rounded-xl bg-espresso px-6 py-2.5 font-bold text-white transition hover:bg-mocha">

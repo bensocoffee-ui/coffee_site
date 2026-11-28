@@ -50,20 +50,12 @@ export default function Footer() {
         <div>
           <h3 className="mb-4 font-bold text-caramel">ارتباط با ما</h3>
           <FooterContactInfo />
-          <div className="mt-5">
-            <a
-              referrerPolicy="origin"
-              target="_blank"
-              href="https://trustseal.enamad.ir/?id=7559116&Code=xB6VMOuKz9pvkloY2J87TQplz5gULMGG"
-            >
-              <img
-                referrerPolicy="origin"
-                src="https://trustseal.enamad.ir/logo.aspx?id=7559116&Code=xB6VMOuKz9pvkloY2J87TQplz5gULMGG"
-                alt="نماد اعتماد الکترونیکی"
-                style={{ cursor: "pointer" }}
-              />
-            </a>
-          </div>
+          <div
+            className="mt-5"
+            dangerouslySetInnerHTML={{
+              __html: `<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=7559116&Code=xB6VMOuKz9pvkloY2J87TQplz5gULMGG'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=7559116&Code=xB6VMOuKz9pvkloY2J87TQplz5gULMGG' alt='' style='cursor:pointer' code='xB6VMOuKz9pvkloY2J87TQplz5gULMGG'></a>`,
+            }}
+          />
         </div>
       </div>
 

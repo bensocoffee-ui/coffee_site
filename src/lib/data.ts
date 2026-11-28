@@ -110,7 +110,7 @@ export function faNumber(n: number | string) {
   return faNumFormatter.format(Number(n));
 }
 
-export const FREE_SHIPPING_THRESHOLD = 5000000;
+export const FREE_SHIPPING_THRESHOLD = 20000000;
 
 export const blogPosts = [
   {
