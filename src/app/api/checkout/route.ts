@@ -13,7 +13,7 @@ import {
   updateOrder,
 } from "@/lib/customerStore";
 import { products } from "@/lib/data";
-import { requestZarinpalPayment } from "@/lib/zarinpal";
+import { requestZibalPayment } from "@/lib/zibal";
 import { normalizeDigits, normalizeIranianPhone } from "@/lib/normalizePhone";
 
 export async function POST(req: Request) {
@@ -142,16 +142,16 @@ export async function POST(req: Request) {
       const origin = `${proto}://${host}`;
       const callbackUrl = `${origin}/api/payment/callback`;
 
-      const payRes = await requestZarinpalPayment({
+      const payRes = await requestZibalPayment({
         amount: grandTotal,
         description: `خرید از بنسو کافی - فاکتور ${order.invoiceNo}`,
         callbackUrl,
+        orderId: order.id,
         mobile: phone,
-        email,
       });
 
       if (payRes.ok) {
-        updateOrder(order.id, { paymentAuthority: payRes.authority });
+        updateOrder(order.id, { paymentAuthority: payRes.trackId });
         return NextResponse.json({
           ok: true,
           orderId: order.id,
@@ -162,7 +162,7 @@ export async function POST(req: Request) {
         return NextResponse.json(
           {
             ok: false,
-            error: `خطا در اتصال به درگاه زرین‌پال: ${payRes.error}`,
+            error: `خطا در اتصال به درگاه زیبال: ${payRes.error}`,
             orderId: order.id,
             invoiceNo: order.invoiceNo,
           },

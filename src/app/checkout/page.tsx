@@ -281,9 +281,9 @@ export default function CheckoutPage() {
                   onChange={() => setPayMethod("gateway")}
                   className="text-caramel"
                 />
-                <span className="text-xs font-extrabold text-espresso">درگاه اینترنتی شاپرک</span>
+                <span className="text-xs font-extrabold text-espresso">درگاه اینترنتی شاپرک (زیبال)</span>
               </div>
-              <span className="mt-2 text-[11px] text-taiga">زرین‌پال شتابی با تمام کارت‌های بانکی</span>
+              <span className="mt-2 text-[11px] text-taiga">پرداخت آنلاین و امن شتابی با تمام کارت‌های بانکی</span>
             </label>
 
             <label

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Script from "next/script";
 import { categoryGroups } from "@/lib/data";
 import { FooterContactInfo } from "@/components/LiveSite";
 
@@ -50,18 +51,29 @@ export default function Footer() {
         <div>
           <h3 className="mb-4 font-bold text-caramel">ارتباط با ما</h3>
           <FooterContactInfo />
-          <div
-            className="mt-5"
-            dangerouslySetInnerHTML={{
-              __html: `<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=7559116&Code=xB6VMOuKz9pvkloY2J87TQplz5gULMGG'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=7559116&Code=xB6VMOuKz9pvkloY2J87TQplz5gULMGG' alt='' style='cursor:pointer' code='xB6VMOuKz9pvkloY2J87TQplz5gULMGG'></a>`,
-            }}
-          />
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div
+              dangerouslySetInnerHTML={{
+                __html: `<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=7559116&Code=xB6VMOuKz9pvkloY2J87TQplz5gULMGG'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=7559116&Code=xB6VMOuKz9pvkloY2J87TQplz5gULMGG' alt='نماد تجارت الکترونیکی بنسو' style='cursor:pointer' code='xB6VMOuKz9pvkloY2J87TQplz5gULMGG'></a>`,
+              }}
+            />
+            <div id="zibal" className="inline-block">
+              <a href="https://gateway.zibal.ir/trustMe/bensocoffee.com" target="_blank" rel="noopener">
+                <img
+                  style={{ maxWidth: "110px", height: "auto" }}
+                  src="https://zibal.ir/trust/assets/2.png"
+                  alt="درگاه پرداخت اینترنتی زیبال"
+                />
+              </a>
+              <Script src="https://zibal.ir/trust/scripts/zibal-trust-v4.js?theme=dark" strategy="lazyOnload" type="text/javascript" />
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="border-t border-white/10 py-5 text-center text-xs text-cream/70 space-y-1.5">
         <p>
-          کلیه تراکنش‌های مالی این وب‌سایت از طریق درگاه پرداخت الکترونیک شاپرک (زرین‌پال) انجام می‌شود.
+          کلیه تراکنش‌های مالی این وب‌سایت از طریق درگاه پرداخت الکترونیک شاپرک (زیبال) انجام می‌شود.
           در صورت بروز تراکنش ناموفق، وجه پرداختی حداکثر ظرف ۷۲ ساعت توسط شبکه بانکی عودت می‌گردد.
         </p>
         <p>© ۱۴۰۵ Benso Coffee — تمامی حقوق برای بازرگانی بنسو کافی محفوظ است.</p>
