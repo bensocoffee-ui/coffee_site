@@ -30,7 +30,7 @@ export default function CheckoutPage() {
   const [postalCode, setPostalCode] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [payMethod, setPayMethod] = useState<"gateway" | "cod" | "card">("gateway");
+  const [payMethod, setPayMethod] = useState<"zarinpal" | "zibal" | "cod" | "card">("zarinpal");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -267,10 +267,10 @@ export default function CheckoutPage() {
         {/* Payment Method Selector */}
         <div className="space-y-3 pt-3">
           <span className="block text-xs font-bold text-espresso">شیوه پرداخت سفارش *</span>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             <label
               className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 transition ${
-                payMethod === "gateway"
+                payMethod === "zarinpal"
                   ? "border-caramel bg-latte/40 shadow-sm"
                   : "border-latte bg-white hover:border-sand"
               }`}
@@ -279,14 +279,35 @@ export default function CheckoutPage() {
                 <input
                   type="radio"
                   name="payMethod"
-                  value="gateway"
-                  checked={payMethod === "gateway"}
-                  onChange={() => setPayMethod("gateway")}
+                  value="zarinpal"
+                  checked={payMethod === "zarinpal"}
+                  onChange={() => setPayMethod("zarinpal")}
                   className="text-caramel"
                 />
-                <span className="text-xs font-extrabold text-espresso">درگاه اینترنتی شاپرک (زیبال)</span>
+                <span className="text-xs font-extrabold text-espresso">درگاه شاپرک (زرین‌پال)</span>
               </div>
-              <span className="mt-2 text-[11px] text-taiga">پرداخت آنلاین و امن شتابی با تمام کارت‌های بانکی</span>
+              <span className="mt-2 text-[11px] text-taiga">پرداخت آنلاین و امن با تمام کارت‌های بانکی</span>
+            </label>
+
+            <label
+              className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 transition ${
+                payMethod === "zibal"
+                  ? "border-caramel bg-latte/40 shadow-sm"
+                  : "border-latte bg-white hover:border-sand"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="payMethod"
+                  value="zibal"
+                  checked={payMethod === "zibal"}
+                  onChange={() => setPayMethod("zibal")}
+                  className="text-caramel"
+                />
+                <span className="text-xs font-extrabold text-espresso">درگاه شاپرک (زیبال)</span>
+              </div>
+              <span className="mt-2 text-[11px] text-taiga">درگاه پشتیبان شتابی با تمام کارت‌های بانکی</span>
             </label>
 
             <label
@@ -358,7 +379,7 @@ export default function CheckoutPage() {
         >
           {loading
             ? "در حال پردازش..."
-            : payMethod === "gateway"
+            : payMethod === "zarinpal" || payMethod === "zibal" || payMethod === "gateway"
             ? "تأیید و اتصال به درگاه شاپرک"
             : "ثبت سفارش نهایی"}
         </button>

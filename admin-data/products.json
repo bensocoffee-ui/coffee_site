@@ -4861,13 +4861,13 @@
   },
   {
     "slug": "test-zibal",
-    "name": "تست فنی پرداخت زیبال (۱۰۰ تومان)",
+    "name": "تست فنی پرداخت شاپرک (زیبال / زرین‌پال)",
     "brand": "Benso",
     "category": "capsule-original",
     "rating": 5.0,
     "reviews": 1,
     "intensity": 0,
-    "desc": "آیتم تست فنی جهت راه‌اندازی و بررسی اتصال شاپرکی درگاه زیبال (مبلغ ۱,۰۰۰ ریال معادل ۱۰۰ تومان).",
+    "desc": "آیتم تست فنی جهت راه‌اندازی و بررسی اتصال شاپرکی درگاه‌های زرین‌پال و زیبال.",
     "features": [
       "تست فنی سیستم شاپرک",
       "مبلغ: ۱۰۰ تومان (۱,۰۰۰ ریال)",
@@ -4879,8 +4879,8 @@
       "to": "#c59b27"
     },
     "img": "/images/products/nespresso/ristretto-italiano-capsule.jpg",
-    "price": 100,
-    "oldPrice": 1000,
+    "price": 1500,
+    "oldPrice": 15000,
     "sleeve_img": "/images/products/sleeves/ristretto-sleeve.png",
     "hidden": true,
     "stock": 9999

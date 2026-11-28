@@ -67,14 +67,24 @@ export default function Footer() {
               </a>
               <Script src="https://zibal.ir/trust/scripts/zibal-trust-v4.js?theme=dark" strategy="lazyOnload" type="text/javascript" />
             </div>
+            <div id="zarinpal" className="inline-block">
+              <a href="https://www.zarinpal.com/trustPage/bensocoffee.com" target="_blank" rel="noopener">
+                <img
+                  style={{ maxWidth: "110px", height: "auto" }}
+                  src="https://cdn.zarinpal.com/badges/trustLogo/1.svg"
+                  alt="درگاه پرداخت اینترنتی زرین‌پال"
+                />
+              </a>
+              <Script src="https://www.zarinpal.com/webservice/TrustCode" strategy="lazyOnload" type="text/javascript" />
+            </div>
           </div>
         </div>
       </div>
 
       <div className="border-t border-white/10 py-5 text-center text-xs text-cream/70 space-y-1.5">
         <p>
-          کلیه تراکنش‌های مالی این وب‌سایت از طریق درگاه پرداخت الکترونیک شاپرک (زیبال) انجام می‌شود.
-          در صورت بروز تراکنش ناموفق، وجه پرداختی حداکثر ظرف ۷۲ ساعت توسط شبکه بانکی عودت می‌گردد.
+          کلیه تراکنش‌های مالی این وب‌سایت از طریق درگاه‌های پرداخت امن شاپرک (زرین‌پال و زیبال) انجام می‌شود.
+          در صورت بروز تراکنش ناموفق، وجه پرداختی حداکثر ظرف ۷۲ ساعت کاری توسط شبکه بانکی شاپرک عودت می‌گردد.
         </p>
         <p>© ۱۴۰۵ Benso Coffee — تمامی حقوق برای بازرگانی بنسو کافی محفوظ است.</p>
         <Link href="/admin" className="mt-1 inline-block transition text-cream/40 hover:text-cream">

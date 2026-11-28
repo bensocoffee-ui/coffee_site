@@ -14,6 +14,7 @@ import {
 } from "@/lib/customerStore";
 import { allProducts } from "@/lib/data";
 import { requestZibalPayment } from "@/lib/zibal";
+import { requestZarinpalPayment } from "@/lib/zarinpal";
 import { normalizeDigits, normalizeIranianPhone } from "@/lib/normalizePhone";
 
 export async function POST(req: Request) {
@@ -27,7 +28,8 @@ export async function POST(req: Request) {
       postalCode?: string;
       email?: string;
       password?: string;
-      payMethod?: "gateway" | "cod" | "card";
+      payMethod?: "gateway" | "zarinpal" | "zibal" | "cod" | "card";
+      gatewayProvider?: "zarinpal" | "zibal";
       items?: { slug: string; qty: number }[];
     };
 
@@ -137,38 +139,72 @@ export async function POST(req: Request) {
       maxAge: 60 * 60 * 24 * 30,
     });
 
-    if (payMethod === "gateway") {
+    const isOnlineGateway = payMethod === "gateway" || payMethod === "zarinpal" || payMethod === "zibal";
+    const selectedGateway = (payMethod === "zibal" || body.gatewayProvider === "zibal") ? "zibal" : "zarinpal";
+
+    if (isOnlineGateway) {
       const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "bensocoffee.com";
       const proto = req.headers.get("x-forwarded-proto") || "https";
       const origin = `${proto}://${host}`;
-      const callbackUrl = `${origin}/api/payment/callback`;
 
-      const payRes = await requestZibalPayment({
-        amount: grandTotal,
-        description: `خرید از بنسو کافی - فاکتور ${order.invoiceNo}`,
-        callbackUrl,
-        orderId: order.id,
-        mobile: phone,
-      });
-
-      if (payRes.ok) {
-        updateOrder(order.id, { paymentAuthority: payRes.trackId });
-        return NextResponse.json({
-          ok: true,
-          orderId: order.id,
-          invoiceNo: order.invoiceNo,
-          paymentUrl: payRes.paymentUrl,
+      if (selectedGateway === "zarinpal") {
+        const callbackUrl = `${origin}/api/payment/callback?gateway=zarinpal`;
+        const payRes = await requestZarinpalPayment({
+          amount: grandTotal,
+          description: `خرید از بنسو کافی - فاکتور ${order.invoiceNo}`,
+          callbackUrl,
+          mobile: phone,
+          email,
         });
-      } else {
-        return NextResponse.json(
-          {
-            ok: false,
-            error: `خطا در اتصال به درگاه زیبال: ${payRes.error}`,
+
+        if (payRes.ok) {
+          updateOrder(order.id, { paymentAuthority: payRes.authority, payMethod: "gateway" });
+          return NextResponse.json({
+            ok: true,
             orderId: order.id,
             invoiceNo: order.invoiceNo,
-          },
-          { status: 400 }
-        );
+            paymentUrl: payRes.paymentUrl,
+          });
+        } else {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: `خطا در اتصال به درگاه زرین‌پال: ${payRes.error}`,
+              orderId: order.id,
+              invoiceNo: order.invoiceNo,
+            },
+            { status: 400 }
+          );
+        }
+      } else {
+        const callbackUrl = `${origin}/api/payment/callback?gateway=zibal`;
+        const payRes = await requestZibalPayment({
+          amount: grandTotal,
+          description: `خرید از بنسو کافی - فاکتور ${order.invoiceNo}`,
+          callbackUrl,
+          orderId: order.id,
+          mobile: phone,
+        });
+
+        if (payRes.ok) {
+          updateOrder(order.id, { paymentAuthority: payRes.trackId, payMethod: "gateway" });
+          return NextResponse.json({
+            ok: true,
+            orderId: order.id,
+            invoiceNo: order.invoiceNo,
+            paymentUrl: payRes.paymentUrl,
+          });
+        } else {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: `خطا در اتصال به درگاه زیبال: ${payRes.error}`,
+              orderId: order.id,
+              invoiceNo: order.invoiceNo,
+            },
+            { status: 400 }
+          );
+        }
       }
     }
 

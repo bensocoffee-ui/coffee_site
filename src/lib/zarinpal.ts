@@ -1,11 +1,14 @@
 const ZARINPAL_MERCHANT_ID =
-  process.env.ZARINPAL_MERCHANT_ID || "f1cdeaba-4d07-4c86-82cd-4b494431e276";
+  process.env.ZARINPAL_MERCHANT ||
+  process.env.ZARINPAL_MERCHANT_ID ||
+  "f1cdeaba-4d07-4c86-82cd-4b494431e276";
 
 const ZARINPAL_API_BASE = "https://api.zarinpal.com/pg/v4/payment";
-const ZARINPAL_START_PAY = "https://payment.zarinpal.com/pg/StartPay";
+const ZARINPAL_START_PAY =
+  process.env.ZARINPAL_START_URL || "https://payment.zarinpal.com/pg/StartPay";
 
 export type PaymentRequestParams = {
-  amount: number; // In Tomans (IRT)
+  amount: number; // In Tomans (will be converted to Rials * 10)
   description: string;
   callbackUrl: string;
   mobile?: string;
@@ -20,10 +23,11 @@ export async function requestZarinpalPayment(
   params: PaymentRequestParams
 ): Promise<PaymentRequestResult> {
   try {
+    // Convert Tomans to Rials (x10). Zarinpal minimum is 15,000 Rials (1,500 Tomans)
+    const amountInRials = Math.max(15000, Math.round(params.amount * 10));
     const payload = {
       merchant_id: ZARINPAL_MERCHANT_ID,
-      amount: Math.round(params.amount),
-      currency: "IRT",
+      amount: amountInRials,
       description: params.description,
       callback_url: params.callbackUrl,
       metadata: {
@@ -82,9 +86,10 @@ export async function verifyZarinpalPayment(
   authority: string
 ): Promise<PaymentVerifyResult> {
   try {
+    const amountInRials = Math.max(15000, Math.round(amount * 10));
     const payload = {
       merchant_id: ZARINPAL_MERCHANT_ID,
-      amount: Math.round(amount),
+      amount: amountInRials,
       authority,
     };
 
