@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     const postalCode = normalizeDigits(String(body.postalCode || "").trim());
     const email = String(body.email || "").trim() || undefined;
     const password = String(body.password || "");
-    const payMethod = (body.payMethod || "gateway") as "gateway" | "cod" | "card";
+    const payMethod = (body.payMethod || "gateway") as "gateway" | "zarinpal" | "zibal" | "cod" | "card";
     const itemsIn = Array.isArray(body.items) ? body.items : [];
 
     if (!fullName || fullName.length < 3)
@@ -124,7 +124,7 @@ export async function POST(req: Request) {
       shipping,
       grandTotal,
       status: "pending" as const,
-      payMethod,
+      payMethod: (payMethod === "zarinpal" || payMethod === "zibal" ? "gateway" : payMethod) as "gateway" | "cod" | "card",
       createdAt: new Date().toISOString(),
     };
     const orders = readOrders();

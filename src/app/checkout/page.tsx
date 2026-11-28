@@ -379,7 +379,7 @@ export default function CheckoutPage() {
         >
           {loading
             ? "در حال پردازش..."
-            : payMethod === "zarinpal" || payMethod === "zibal" || payMethod === "gateway"
+            : payMethod === "zarinpal" || payMethod === "zibal"
             ? "تأیید و اتصال به درگاه شاپرک"
             : "ثبت سفارش نهایی"}
         </button>
